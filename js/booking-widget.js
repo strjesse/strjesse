@@ -29,6 +29,9 @@
   // No same-day bookings — earliest selectable day is tomorrow.
   var minDate = new Date(today);
   minDate.setDate(minDate.getDate() + 1);
+  // Rolling 30-day window — latest bookable day is 30 days out.
+  var maxDate = new Date(today);
+  maxDate.setDate(maxDate.getDate() + 30);
 
   var state = {
     date: null,
@@ -72,11 +75,17 @@
       state.view.getMonth() === today.getMonth();
   }
 
+  function isMaxMonthView() {
+    return state.view.getFullYear() === maxDate.getFullYear() &&
+      state.view.getMonth() === maxDate.getMonth();
+  }
+
   function renderCalendar() {
     var y = state.view.getFullYear();
     var m = state.view.getMonth();
     $("calTitle").textContent = MONTHS[m] + " " + y;
     $("prevMonth").disabled = isCurrentMonthView();
+    $("nextMonth").disabled = isMaxMonthView();
 
     var grid = $("calGrid");
     grid.innerHTML = "";
@@ -106,9 +115,10 @@
       btn.setAttribute("role", "gridcell");
 
       var isPast = date < minDate; // today and earlier are not bookable
+      var isFuture = date > maxDate; // beyond the rolling 30-day window
       var isClosed = OPEN_DOW.indexOf(date.getDay()) === -1;
 
-      if (isPast || isClosed) {
+      if (isPast || isFuture || isClosed) {
         btn.disabled = true;
         btn.setAttribute("aria-disabled", "true");
       } else {
@@ -135,6 +145,7 @@
     renderCalendar();
   });
   $("nextMonth").addEventListener("click", function () {
+    if (isMaxMonthView()) return;
     state.view = new Date(state.view.getFullYear(), state.view.getMonth() + 1, 1);
     renderCalendar();
   });
