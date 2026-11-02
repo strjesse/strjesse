@@ -1,9 +1,8 @@
 /* =====================================================================
-   Book-a-session widget — now backed by serverless functions.
+   Free discovery-call widget — backed by serverless functions.
      • Step 2 slot times come from GET /api/availability (real calendar).
-     • Step 3 submit creates a Stripe Checkout session via
-       POST /api/create-checkout, then redirects to Stripe.
-     • On return, ?booking=success shows the confirmation step.
+     • Step 3 submit books the call via POST /api/book-call (no payment),
+       which creates the calendar invite and sends the confirmation.
 
    Falls back to a self-contained DEMO (no network) when the API is
    unreachable — so the page still works opened as a static file.
@@ -17,9 +16,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // ---- Config ----
-  var PRICE_LABEL = "$649 AUD";
   // Fallback slots used only if the availability API can't be reached.
-  var FALLBACK_SLOTS = ["10:30 AM", "12:00 PM", "1:30 PM", "3:00 PM", "4:30 PM"];
+  var FALLBACK_SLOTS = ["10:30 AM", "11:30 AM", "12:30 PM", "1:30 PM", "2:30 PM", "3:30 PM", "4:30 PM", "5:30 PM"];
   var OPEN_DOW = [2, 3, 4, 6]; // bookable days: Tue, Wed, Thu, Sat
   var DOW = ["S", "M", "T", "W", "T", "F", "S"];
 
@@ -199,7 +197,7 @@
   $("backToDates").addEventListener("click", function () { goToStep(1); });
 
   // ---------------------------------------------------------------
-  // STEP 3 — Details → Stripe Checkout
+  // STEP 3 — Details → book the free call
   // ---------------------------------------------------------------
   function renderSummary() {
     $("sumDate").textContent = fmtLong(state.date);
@@ -215,7 +213,7 @@
     submitBtn.disabled = on;
     if (on) {
       submitBtn.dataset.label = submitBtn.textContent;
-      submitBtn.textContent = "Redirecting to secure checkout…";
+      submitBtn.textContent = "Booking your call…";
     } else if (submitBtn.dataset.label) {
       submitBtn.textContent = submitBtn.dataset.label;
     }
@@ -238,22 +236,24 @@
 
     var agree = $("agree");
     if (agree && !agree.checked) {
-      showError(form, "Please agree to the Terms & Conditions and Privacy Policy to continue.");
+      showError(form, "Please agree to the Mentorship Agreement to continue.");
       return;
     }
 
+    var hp = $("website");
     var data = {
-      name:  $("name").value.trim(),
-      email: $("email").value.trim(),
-      goal:  $("goal").value.trim(),
-      date:  isoDate(state.date),   // YYYY-MM-DD
-      time:  state.time             // "9:00 AM"
+      name:    $("name").value.trim(),
+      email:   $("email").value.trim(),
+      goal:    $("goal").value.trim(),
+      date:    isoDate(state.date),   // YYYY-MM-DD
+      time:    state.time,            // "10:30 AM"
+      website: hp ? hp.value : ""     // honeypot
     };
 
     setSubmitting(form, true);
     showError(form, "");
 
-    fetch("/api/create-checkout", {
+    fetch("/api/book-call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -269,11 +269,11 @@
       })
       .then(function (res) {
         if (!res) return; // handled above
-        if (res.ok && res.body && res.body.url) {
-          window.location.href = res.body.url; // → Stripe Checkout
+        if (res.ok && res.body && res.body.ok) {
+          showConfirmation(data, false);
           return;
         }
-        throw new Error((res.body && res.body.error) || "Could not start checkout. Please try again.");
+        throw new Error((res.body && res.body.error) || "Could not book the call. Please try again.");
       })
       .catch(function (err) {
         // Network failure (e.g. opened as a static file) → demo confirmation.
@@ -294,22 +294,12 @@
     var time = (data && data.time) || "your selected time";
     var email = (data && data.email) || "your email";
     $("confirmText").innerHTML =
-      "Your session is booked for <span class=\"hl\">" + when +
+      "Your free discovery call is booked for <span class=\"hl\">" + when +
       "</span> at <span class=\"hl\">" + time +
       "</span>. A calendar invite and confirmation are on the way to <span class=\"hl\">" +
       escapeHtml(email) + "</span>.";
     var demoNote = document.querySelector(".confirm__demo");
     if (demoNote) demoNote.style.display = demo ? "" : "none";
-    goToStep(4);
-  }
-
-  function showSuccessFromRedirect() {
-    // Returned from Stripe after a successful payment.
-    $("confirmText").innerHTML =
-      "Payment received — your session is booked. A calendar invite and " +
-      "confirmation are on the way to your email.";
-    var demoNote = document.querySelector(".confirm__demo");
-    if (demoNote) demoNote.style.display = "none";
     goToStep(4);
   }
 
@@ -327,14 +317,5 @@
   // ---- Init ----
   renderCalendar();
 
-  var params = new URLSearchParams(window.location.search);
-  if (params.get("booking") === "success") {
-    showSuccessFromRedirect();
-    history.replaceState(null, "", window.location.pathname + "#book");
-  } else {
-    goToStep(1);
-    if (params.get("booking") === "cancelled") {
-      history.replaceState(null, "", window.location.pathname + "#book");
-    }
-  }
+  goToStep(1);
 })();
