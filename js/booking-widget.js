@@ -27,9 +27,9 @@
   // No same-day bookings — earliest selectable day is tomorrow.
   var minDate = new Date(today);
   minDate.setDate(minDate.getDate() + 1);
-  // Rolling 30-day window — latest bookable day is 30 days out.
+  // Bookings only open for the next 48 hours.
   var maxDate = new Date(today);
-  maxDate.setDate(maxDate.getDate() + 30);
+  maxDate.setDate(maxDate.getDate() + 2);
 
   var state = {
     date: null,
@@ -113,7 +113,7 @@
       btn.setAttribute("role", "gridcell");
 
       var isPast = date < minDate; // today and earlier are not bookable
-      var isFuture = date > maxDate; // beyond the rolling 30-day window
+      var isFuture = date > maxDate; // beyond the 48-hour window
       var isClosed = OPEN_DOW.indexOf(date.getDay()) === -1;
 
       if (isPast || isFuture || isClosed) {

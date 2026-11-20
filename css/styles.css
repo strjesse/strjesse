@@ -1091,3 +1091,6 @@ body.legal .site-header .nav-cta:hover { background: var(--accent-deep); }
 
 /* Honeypot field: hidden from people, visible to bots */
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Long feature testimonial: smaller text keeps the card in proportion */
+.quote--feature blockquote { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.5; }

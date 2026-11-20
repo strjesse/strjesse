@@ -5,7 +5,7 @@
 
    Response: { date, slots: ["9:00 AM", ...] }
    ===================================================================== */
-const { SLOTS, CLOSED_DOW, slotToInterval, isBookableDate } = require("../lib/slots");
+const { SLOTS, CLOSED_DOW, slotToInterval, isBookableDate, withinWindow } = require("../lib/slots");
 const { calendarConfigured, getBusy } = require("../lib/google");
 
 module.exports = async function (req, res) {
@@ -41,6 +41,7 @@ module.exports = async function (req, res) {
       var s = new Date(iv.startUTC).getTime();
       var e = new Date(iv.endUTC).getTime();
       if (s < now) return false; // past
+      if (!withinWindow(iv.startUTC)) return false; // beyond 48 hours
       return !busy.some(function (b) {
         var bs = new Date(b.start).getTime();
         var be = new Date(b.end).getTime();

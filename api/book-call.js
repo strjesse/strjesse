@@ -8,7 +8,7 @@
 
    Optional env: MEETING_URL (your permanent Zoom/Meet room link)
    ===================================================================== */
-const { SLOTS, SESSION_MINUTES, slotToInterval, isBookableDate } = require("../lib/slots");
+const { SLOTS, SESSION_MINUTES, slotToInterval, isBookableDate, withinWindow } = require("../lib/slots");
 const { calendarConfigured, workspaceMode, getBusy, createEvent } = require("../lib/google");
 const { emailConfigured, sendConfirmation } = require("../lib/email");
 
@@ -52,6 +52,9 @@ module.exports = async function (req, res) {
     var iv = slotToInterval(date, time);
     if (new Date(iv.startUTC).getTime() < Date.now()) {
       return res.status(400).json({ error: "That time has passed" });
+    }
+    if (!withinWindow(iv.startUTC)) {
+      return res.status(400).json({ error: "Calls can only be booked up to 48 hours ahead." });
     }
 
     if (!calendarConfigured()) {
