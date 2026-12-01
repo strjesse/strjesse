@@ -187,8 +187,20 @@
     });
   }
 
+  // "AEDT" or "AEST" for the chosen day (slot times are Sydney time).
+  function sydneyZoneName(date) {
+    try {
+      var noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+      var parts = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", timeZoneName: "short" }).formatToParts(noon);
+      for (var i = 0; i < parts.length; i++) if (parts[i].type === "timeZoneName") return parts[i].value;
+    } catch (e) { /* older browsers */ }
+    return "";
+  }
+
   function renderTimeStep() {
     $("timeSub").textContent = fmtLong(state.date);
+    var zone = sydneyZoneName(state.date);
+    $("slotsTz").textContent = "All times are Sydney time" + (zone ? " (" + zone + ")" : "") + ".";
     var wrap = $("slots");
     wrap.innerHTML = '<p class="slots-empty">Checking availability…</p>';
 

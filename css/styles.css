@@ -1158,3 +1158,5 @@ body.legal .site-header .nav-cta:hover { background: var(--accent-deep); }
   .bw-grid { align-items: start; }
   .bw-copy { position: sticky; top: 96px; }
 }
+
+.bw .slots-tz { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
