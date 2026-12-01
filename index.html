@@ -56,7 +56,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="assets/hero-facade.jpg" />
-<link rel="stylesheet" href="css/styles.css?v=8" />
+<link rel="stylesheet" href="css/styles.css?v=10" />
 
 <meta name="robots" content="index, follow" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -375,7 +375,12 @@
         <div class="step" id="step-4" role="group" aria-label="A few quick questions">
           <h3 class="step__title">A few quick questions</h3>
           <p class="step__sub">So Jesse can make the most of your 15 minutes.</p>
+          <div class="quiz-steps" aria-hidden="true">
+            <span class="quiz-steps__txt" id="quizPartTxt">Part 1 of 3</span>
+            <span class="quiz-steps__bar"><span id="quizPartBar" style="width:33.33%"></span></span>
+          </div>
           <form id="quizForm" class="quiz" novalidate>
+            <div class="quiz-page is-active" data-page="1">
             <div class="q">
               <label class="q__label" for="q-location">Where are you based?</label>
               <input id="q-location" name="location" type="text" required autocomplete="address-level2" placeholder="e.g. Brisbane, QLD" />
@@ -385,7 +390,13 @@
               <label class="q__label" for="q-age">What's your age?</label>
               <input id="q-age" name="age" type="number" inputmode="numeric" min="16" max="100" required placeholder="e.g. 28" />
             </div>
+            <button class="btn-primary quiz-next" type="button">
+              Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            </div>
 
+            <div class="quiz-page" data-page="2">
             <fieldset class="q">
               <legend class="q__label">What's your current employment situation?<span class="q__sub">This affects your ability to qualify for a lease. Landlords and agents will assess this carefully.</span></legend>
               <div class="chips">
@@ -411,7 +422,13 @@
                 <label class="chip"><input type="radio" name="budget" value="$40,000+" /><span>$40,000+</span></label>
               </div>
             </fieldset>
+            <button class="btn-primary quiz-next" type="button">
+              Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            </div>
 
+            <div class="quiz-page" data-page="3">
             <fieldset class="q">
               <legend class="q__label">How would you describe your current experience level?</legend>
               <div class="chips chips--stack">
@@ -428,15 +445,15 @@
             </div>
 
             <fieldset class="q">
-              <legend class="q__label">What's your biggest blocker or concern right now?</legend>
+              <legend class="q__label">What's your biggest blocker or concern right now?<span class="q__sub">Select all that apply.</span></legend>
               <div class="chips chips--stack">
-                <label class="chip"><input type="radio" name="blocker" value="Getting landlord/agent approval" required /><span>Getting landlord / agent approval</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Finding the right property" /><span>Finding the right property</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Setting up systems and tools" /><span>Setting up systems and tools</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Not sure if I have enough capital" /><span>Not sure if I have enough capital</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Scaling beyond the first property" /><span>Scaling beyond the first property</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Don't know where to start" /><span>Don't know where to start</span></label>
-                <label class="chip"><input type="radio" name="blocker" value="Confidence/knowing if it's right for me" /><span>Confidence / knowing if it's right for me</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Getting landlord/agent approval" /><span>Getting landlord / agent approval</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Finding the right property" /><span>Finding the right property</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Setting up systems and tools" /><span>Setting up systems and tools</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Not sure if I have enough capital" /><span>Not sure if I have enough capital</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Scaling beyond the first property" /><span>Scaling beyond the first property</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Don't know where to start" /><span>Don't know where to start</span></label>
+                <label class="chip chip--check"><input type="checkbox" name="blocker" value="Confidence/knowing if it's right for me" /><span>Confidence / knowing if it's right for me</span></label>
               </div>
             </fieldset>
 
@@ -445,8 +462,9 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
             <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Free · no card needed · invite sent via Google Calendar</p>
+            </div>
           </form>
-          <button class="link-back" id="backToDetails" type="button">← Back to your details</button>
+          <button class="link-back" id="quizBack" type="button">← Back to your details</button>
         </div>
 
         <!-- STEP 5 — Confirmation -->
@@ -657,6 +675,6 @@
 </div>
 
 <script src="js/main.js?v=6"></script>
-<script src="js/booking-widget.js?v=8"></script>
+<script src="js/booking-widget.js?v=9"></script>
 </body>
 </html>

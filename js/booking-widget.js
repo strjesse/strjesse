@@ -243,10 +243,9 @@
   $("detailsForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (!this.checkValidity()) { this.reportValidity(); return; }
+    showQuizPage(1);
     goToStep(4);
   });
-
-  $("backToDetails").addEventListener("click", function () { goToStep(3); });
 
   // ---------------------------------------------------------------
   // STEP 4 — Questionnaire → book the free call
@@ -265,9 +264,82 @@
   function answerOf(form, name) {
     var el = form.elements[name];
     if (!el) return "";
+    // Checkbox groups (several answers allowed) → comma-separated list.
+    var first = el.length ? el[0] : el;
+    if (first.type === "checkbox") {
+      return Array.prototype.filter.call(el.length ? el : [el], function (c) { return c.checked; })
+        .map(function (c) { return c.value; }).join(", ");
+    }
     // RadioNodeList exposes the checked value; inputs expose their value.
     return String(el.value || "").trim();
   }
+
+  // The questionnaire is split into short parts so the widget stays compact.
+  var quizPages = Array.prototype.slice.call(document.querySelectorAll("#quizForm .quiz-page"));
+  var quizPage = 1;
+
+  function showQuizPage(n) {
+    quizPage = n;
+    quizPages.forEach(function (p) {
+      p.classList.toggle("is-active", +p.getAttribute("data-page") === n);
+    });
+    $("quizPartTxt").textContent = "Part " + n + " of " + quizPages.length;
+    $("quizPartBar").style.width = (n / quizPages.length * 100) + "%";
+    $("quizBack").textContent = n === 1 ? "← Back to your details" : "← Back";
+  }
+
+  function pageError(page, msg) {
+    var box = page.querySelector(".form-error");
+    if (!box) {
+      box = document.createElement("p");
+      box.className = "form-error";
+      page.insertBefore(box, page.firstChild);
+    }
+    box.textContent = msg;
+    box.style.display = msg ? "" : "none";
+  }
+
+  // Check every question on one part; highlight and report what's missing.
+  function validatePage(form, page) {
+    var firstMissing = null;
+    var names = [];
+    Array.prototype.forEach.call(page.querySelectorAll("input[name], textarea[name]"), function (el) {
+      if (names.indexOf(el.name) === -1) names.push(el.name);
+    });
+    names.forEach(function (name) {
+      var el = form.elements[name];
+      var node = el && (el.length ? el[0] : el);
+      var wrap = node && node.closest(".q");
+      var missing = !answerOf(form, name) || (node.type === "number" && !node.checkValidity());
+      if (wrap) wrap.classList.toggle("is-missing", missing);
+      if (missing && !firstMissing) firstMissing = wrap;
+    });
+    if (firstMissing) {
+      pageError(page, "Please answer each question to continue.");
+      var top = firstMissing.getBoundingClientRect().top;
+      if (top < 80 || top > window.innerHeight - 80) {
+        firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return false;
+    }
+    pageError(page, "");
+    return true;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("#quizForm .quiz-next"), function (btn) {
+    btn.addEventListener("click", function () {
+      var page = btn.closest(".quiz-page");
+      if (!validatePage($("quizForm"), page)) return;
+      showQuizPage(quizPage + 1);
+      var top = widgetRoot.getBoundingClientRect().top;
+      if (top < 0) widgetRoot.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  $("quizBack").addEventListener("click", function () {
+    if (quizPage > 1) showQuizPage(quizPage - 1);
+    else goToStep(3);
+  });
 
   // Clear a question's "missing" highlight as soon as it's answered.
   $("quizForm").addEventListener("input", function (e) {
@@ -283,20 +355,17 @@
     e.preventDefault();
     var form = this;
 
-    // Every question is required: highlight what's missing, jump to the first.
-    var firstMissing = null;
-    QUESTIONS.forEach(function (q) {
-      var el = form.elements[q[0]];
-      var node = el && (el.length ? el[0] : el);
-      var wrap = node && node.closest(".q");
-      var missing = !answerOf(form, q[0]) || (node.type === "number" && !node.checkValidity());
-      if (wrap) wrap.classList.toggle("is-missing", missing);
-      if (missing && !firstMissing) firstMissing = wrap;
-    });
-    if (firstMissing) {
-      showError(form, "Please answer every question so Jesse can prepare for your call.");
-      firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+    // Pressing Enter on an earlier part submits the form: treat it as Continue.
+    var current = quizPages[quizPage - 1];
+    if (quizPage < quizPages.length) {
+      current.querySelector(".quiz-next").click();
       return;
+    }
+    if (!validatePage(form, current)) return;
+
+    // Belt and braces: every earlier part must be complete too.
+    for (var p = 0; p < quizPages.length - 1; p++) {
+      if (!validatePage(form, quizPages[p])) { showQuizPage(p + 1); return; }
     }
 
     var answers = {};
