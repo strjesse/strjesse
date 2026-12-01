@@ -341,14 +341,17 @@
     else goToStep(3);
   });
 
-  // Clear a question's "missing" highlight as soon as it's answered.
-  $("quizForm").addEventListener("input", function (e) {
+  // Clear a question's "missing" highlight as soon as it's answered, and the
+  // part's error message once nothing on it is missing.
+  function clearMissing(e) {
     var q = e.target.closest(".q");
     if (q) q.classList.remove("is-missing");
-  });
+    var page = e.target.closest(".quiz-page");
+    if (page && !page.querySelector(".q.is-missing")) pageError(page, "");
+  }
+  $("quizForm").addEventListener("input", clearMissing);
   $("quizForm").addEventListener("change", function (e) {
-    var q = e.target.closest(".q");
-    if (q) q.classList.remove("is-missing");
+    clearMissing(e);
   });
 
   $("quizForm").addEventListener("submit", function (e) {

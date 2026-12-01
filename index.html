@@ -376,8 +376,8 @@
           <h3 class="step__title">A few quick questions</h3>
           <p class="step__sub">So Jesse can make the most of your 15 minutes.</p>
           <div class="quiz-steps" aria-hidden="true">
-            <span class="quiz-steps__txt" id="quizPartTxt">Part 1 of 3</span>
-            <span class="quiz-steps__bar"><span id="quizPartBar" style="width:33.33%"></span></span>
+            <span class="quiz-steps__txt" id="quizPartTxt">Part 1 of 4</span>
+            <span class="quiz-steps__bar"><span id="quizPartBar" style="width:25%"></span></span>
           </div>
           <form id="quizForm" class="quiz" novalidate>
             <div class="quiz-page is-active" data-page="1">
@@ -443,7 +443,13 @@
               <label class="q__label" for="q-goal">What's your main goal with rental arbitrage?<span class="q__sub">e.g. passive side income, replace current income</span></label>
               <textarea id="q-goal" name="goal" rows="2" required placeholder="Tell Jesse what you're aiming for"></textarea>
             </div>
+            <button class="btn-primary quiz-next" type="button">
+              Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            </div>
 
+            <div class="quiz-page" data-page="4">
             <fieldset class="q">
               <legend class="q__label">What's your biggest blocker or concern right now?<span class="q__sub">Select all that apply.</span></legend>
               <div class="chips chips--stack">
@@ -675,6 +681,6 @@
 </div>
 
 <script src="js/main.js?v=6"></script>
-<script src="js/booking-widget.js?v=9"></script>
+<script src="js/booking-widget.js?v=10"></script>
 </body>
 </html>
