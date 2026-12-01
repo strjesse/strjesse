@@ -40,13 +40,23 @@
   // ---------------------------------------------------------------
   // Step navigation + progress
   // ---------------------------------------------------------------
+  var STEP_COUNT = 5;
   function goToStep(n) {
-    for (var s = 1; s <= 4; s++) {
+    var prev = document.querySelector(".step.is-active");
+    for (var s = 1; s <= STEP_COUNT; s++) {
       $("step-" + s).classList.toggle("is-active", s === n);
     }
     var segs = $("progress").children;
     for (var i = 0; i < segs.length; i++) {
       segs[i].classList.toggle("on", i < n);
+    }
+    // Steps differ in height a lot (the questionnaire is long): bring the
+    // top of the widget back into view when moving between them.
+    if (prev && prev.id !== "step-" + n) {
+      var top = widgetRoot.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.6) {
+        widgetRoot.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
   }
 
@@ -197,7 +207,7 @@
   $("backToDates").addEventListener("click", function () { goToStep(1); });
 
   // ---------------------------------------------------------------
-  // STEP 3 — Details → book the free call
+  // STEP 3 — Name + email
   // ---------------------------------------------------------------
   function renderSummary() {
     $("sumDate").textContent = fmtLong(state.date);
@@ -229,24 +239,76 @@
     box.textContent = msg;
   }
 
+  // STEP 3 → name + email, then on to the questionnaire.
   $("detailsForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (!this.checkValidity()) { this.reportValidity(); return; }
+    goToStep(4);
+  });
+
+  $("backToDetails").addEventListener("click", function () { goToStep(3); });
+
+  // ---------------------------------------------------------------
+  // STEP 4 — Questionnaire → book the free call
+  // ---------------------------------------------------------------
+  var QUESTIONS = [
+    ["location", "Where are you based?"],
+    ["age", "Age"],
+    ["employment", "Employment"],
+    ["operating", "Operating arbitrage already?"],
+    ["budget", "Start-up budget"],
+    ["experience", "Experience level"],
+    ["goal", "Main goal"],
+    ["blocker", "Biggest blocker"]
+  ];
+
+  function answerOf(form, name) {
+    var el = form.elements[name];
+    if (!el) return "";
+    // RadioNodeList exposes the checked value; inputs expose their value.
+    return String(el.value || "").trim();
+  }
+
+  // Clear a question's "missing" highlight as soon as it's answered.
+  $("quizForm").addEventListener("input", function (e) {
+    var q = e.target.closest(".q");
+    if (q) q.classList.remove("is-missing");
+  });
+  $("quizForm").addEventListener("change", function (e) {
+    var q = e.target.closest(".q");
+    if (q) q.classList.remove("is-missing");
+  });
+
+  $("quizForm").addEventListener("submit", function (e) {
+    e.preventDefault();
     var form = this;
 
-    var agree = $("agree");
-    if (agree && !agree.checked) {
-      showError(form, "Please agree to the Mentorship Agreement to continue.");
+    // Every question is required: highlight what's missing, jump to the first.
+    var firstMissing = null;
+    QUESTIONS.forEach(function (q) {
+      var el = form.elements[q[0]];
+      var node = el && (el.length ? el[0] : el);
+      var wrap = node && node.closest(".q");
+      var missing = !answerOf(form, q[0]) || (node.type === "number" && !node.checkValidity());
+      if (wrap) wrap.classList.toggle("is-missing", missing);
+      if (missing && !firstMissing) firstMissing = wrap;
+    });
+    if (firstMissing) {
+      showError(form, "Please answer every question so Jesse can prepare for your call.");
+      firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+
+    var answers = {};
+    QUESTIONS.forEach(function (q) { answers[q[0]] = answerOf(form, q[0]); });
 
     var hp = $("website");
     var data = {
       name:    $("name").value.trim(),
       email:   $("email").value.trim(),
-      goal:    $("goal").value.trim(),
       date:    isoDate(state.date),   // YYYY-MM-DD
       time:    state.time,            // "10:30 AM"
+      answers: answers,
       website: hp ? hp.value : ""     // honeypot
     };
 
@@ -287,7 +349,7 @@
   });
 
   // ---------------------------------------------------------------
-  // STEP 4 — Confirmation
+  // STEP 5 — Confirmation
   // ---------------------------------------------------------------
   function showConfirmation(data, demo) {
     var when = data && data.date ? fmtLong(parseISO(data.date)) : "your selected day";
@@ -300,7 +362,7 @@
       escapeHtml(email) + "</span>.";
     var demoNote = document.querySelector(".confirm__demo");
     if (demoNote) demoNote.style.display = demo ? "" : "none";
-    goToStep(4);
+    goToStep(5);
   }
 
   function parseISO(s) {

@@ -1,6 +1,8 @@
 /* =====================================================================
    POST /api/book-call  — free 15-minute discovery call.
-   Body: { name, email, goal, date: "YYYY-MM-DD", time: "10:30 AM", website }
+   Body: { name, email, date: "YYYY-MM-DD", time: "10:30 AM",
+           answers: { location, age, employment, operating, budget,
+                      experience, goal, blocker }, website }
 
    No payment: re-checks the slot is still free, then creates the Google
    Calendar event (inviting the client) and sends the confirmation email.
@@ -11,6 +13,26 @@
 const { SLOTS, SESSION_MINUTES, slotToInterval, isBookableDate, withinWindow } = require("../lib/slots");
 const { calendarConfigured, workspaceMode, getBusy, createEvent } = require("../lib/google");
 const { emailConfigured, sendConfirmation } = require("../lib/email");
+
+// Questionnaire answers, in the order they appear on the calendar event.
+const QUESTIONS = [
+  ["location", "Based in"],
+  ["age", "Age"],
+  ["employment", "Employment"],
+  ["operating", "Operating arbitrage already"],
+  ["budget", "Start-up budget"],
+  ["experience", "Experience level"],
+  ["goal", "Main goal"],
+  ["blocker", "Biggest blocker"]
+];
+
+function answersBlock(raw) {
+  var a = raw && typeof raw === "object" ? raw : {};
+  return QUESTIONS.map(function (q) {
+    var v = (a[q[0]] == null ? "" : String(a[q[0]])).trim().slice(0, 600);
+    return q[1] + ": " + (v || "(not answered)");
+  }).join("\n");
+}
 
 // Pull the Google Meet URL out of a created event.
 function meetLinkOf(ev, fallback) {
@@ -31,7 +53,6 @@ module.exports = async function (req, res) {
     var body = req.body || {};
     var name = (body.name || "").toString().trim().slice(0, 120);
     var email = (body.email || "").toString().trim().slice(0, 200);
-    var goal = (body.goal || "").toString().slice(0, 1000);
     var date = (body.date || "").toString();
     var time = (body.time || "").toString();
 
@@ -82,8 +103,9 @@ module.exports = async function (req, res) {
       description:
         "Free " + SESSION_MINUTES + "-minute discovery call.\n\n" +
         "Client: " + name + "\n" +
-        "Email: " + email + "\n" +
-        "Where they're at: " + (goal || "(none provided)") + "\n\n" +
+        "Email: " + email + "\n\n" +
+        "Questionnaire\n" +
+        answersBlock(body.answers) + "\n\n" +
         joinLine,
       location: autoMeet ? undefined : meet,
       start: { dateTime: iv.startUTC, timeZone: "UTC" },

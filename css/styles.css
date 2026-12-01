@@ -1094,3 +1094,36 @@ body.legal .site-header .nav-cta:hover { background: var(--accent-deep); }
 
 /* Long feature testimonial: smaller text keeps the card in proportion */
 .quote--feature blockquote { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.5; }
+
+/* ---------- Booking questionnaire (step 4) ---------- */
+.bw .quiz { display: grid; gap: 22px; }
+.bw .q { margin: 0; padding: 0; border: 0; min-width: 0; }
+.bw .q__label { display: block; padding: 0; font-size: .92rem; font-weight: 600; line-height: 1.4; color: var(--text); margin-bottom: 10px; }
+.bw .q__sub { display: block; margin-top: 3px; font-size: .78rem; font-weight: 400; line-height: 1.45; color: var(--muted); }
+.bw .q input[type="text"], .bw .q input[type="number"], .bw .q textarea {
+  width: 100%; padding: 13px 14px; font: inherit; font-size: 16px;
+  background: rgba(255,255,255,.03); color: var(--text);
+  border: 1px solid var(--line-2); border-radius: 11px; transition: border-color .2s;
+}
+.bw .q textarea { resize: vertical; min-height: 64px; }
+.bw .q input::placeholder, .bw .q textarea::placeholder { color: var(--muted-2); }
+.bw .q input:focus, .bw .q textarea:focus { outline: none; border-color: var(--accent); }
+.bw .q input[type="number"] { max-width: 140px; -moz-appearance: textfield; }
+.bw .q input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.bw .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bw .chips--stack { flex-direction: column; }
+.bw .chip { position: relative; cursor: pointer; }
+.bw .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.bw .chip span {
+  display: block; padding: 10px 14px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: rgba(255,255,255,.03);
+  color: var(--text); font-size: .88rem; font-weight: 500; line-height: 1.35;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.bw .chip small { display: block; margin-top: 2px; font-size: .76rem; font-weight: 400; color: var(--muted); }
+.bw .chip:hover span { border-color: var(--accent); background: rgba(222,87,34,.10); }
+.bw .chip input:checked + span { background: rgba(222,87,34,.16); border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.bw .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bw .q.is-missing .q__label { color: var(--accent); }
+.bw .q.is-missing input, .bw .q.is-missing textarea, .bw .q.is-missing .chip span { border-color: rgba(222,87,34,.6); }

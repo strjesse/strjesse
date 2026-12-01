@@ -56,7 +56,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="assets/hero-facade.jpg" />
-<link rel="stylesheet" href="css/styles.css?v=7" />
+<link rel="stylesheet" href="css/styles.css?v=8" />
 
 <meta name="robots" content="index, follow" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -315,7 +315,7 @@
         <div class="widget__head">
           <span class="label">Reserve your free call</span>
           <div class="progress" id="progress" aria-hidden="true">
-            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+            <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
           </div>
         </div>
 
@@ -359,25 +359,98 @@
               <label for="email">Email</label>
               <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@email.com" />
             </div>
-            <div class="field">
-              <label for="goal">Where are you at, and what do you want to know? <span style="color:var(--muted-2);font-weight:400;">(optional)</span></label>
-              <textarea id="goal" name="goal" placeholder="e.g. I'm a beginner and want to know if arbitrage works in my city."></textarea>
-            </div>
             <div class="hp-field" aria-hidden="true">
               <label for="website">Leave this empty</label>
               <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
+            <button class="btn-primary" type="submit">
+              Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+          <button class="link-back" id="backToTimes" type="button">← Back to times</button>
+        </div>
+
+        <!-- STEP 4 — Questionnaire -->
+        <div class="step" id="step-4" role="group" aria-label="A few quick questions">
+          <h3 class="step__title">A few quick questions</h3>
+          <p class="step__sub">So Jesse can make the most of your 15 minutes.</p>
+          <form id="quizForm" class="quiz" novalidate>
+            <div class="q">
+              <label class="q__label" for="q-location">Where are you based?</label>
+              <input id="q-location" name="location" type="text" required autocomplete="address-level2" placeholder="e.g. Brisbane, QLD" />
+            </div>
+
+            <div class="q">
+              <label class="q__label" for="q-age">What's your age?</label>
+              <input id="q-age" name="age" type="number" inputmode="numeric" min="16" max="100" required placeholder="e.g. 28" />
+            </div>
+
+            <fieldset class="q">
+              <legend class="q__label">What's your current employment situation?<span class="q__sub">This affects your ability to qualify for a lease. Landlords and agents will assess this carefully.</span></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="employment" value="Unemployed" required /><span>Unemployed</span></label>
+                <label class="chip"><input type="radio" name="employment" value="Casual/Part-Time" /><span>Casual / Part-Time</span></label>
+                <label class="chip"><input type="radio" name="employment" value="Full Time" /><span>Full Time</span></label>
+                <label class="chip"><input type="radio" name="employment" value="Self-Employed/Business Owner" /><span>Self-Employed / Business Owner</span></label>
+              </div>
+            </fieldset>
+
+            <div class="q">
+              <label class="q__label" for="q-operating">Have you previously or are currently operating a rental arbitrage business?<span class="q__sub">If so, how many properties do you have in your portfolio?</span></label>
+              <input id="q-operating" name="operating" type="text" required placeholder="e.g. No, or yes, 2 properties" />
+            </div>
+
+            <fieldset class="q">
+              <legend class="q__label">What's your available start-up budget?<span class="q__sub">This is the capital you can put toward getting your first property set up: including bond, furnishing, and setup costs.</span></legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="budget" value="Under $10,000" required /><span>Under $10,000</span></label>
+                <label class="chip"><input type="radio" name="budget" value="$10,000 - $15,000" /><span>$10,000 – $15,000</span></label>
+                <label class="chip"><input type="radio" name="budget" value="$15,000 - $20,000" /><span>$15,000 – $20,000</span></label>
+                <label class="chip"><input type="radio" name="budget" value="$20,000 - $40,000" /><span>$20,000 – $40,000</span></label>
+                <label class="chip"><input type="radio" name="budget" value="$40,000+" /><span>$40,000+</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="q">
+              <legend class="q__label">How would you describe your current experience level?</legend>
+              <div class="chips chips--stack">
+                <label class="chip"><input type="radio" name="experience" value="Complete beginner" required /><span>Complete beginner<small>Little to no knowledge of the model</small></span></label>
+                <label class="chip"><input type="radio" name="experience" value="In the learning process" /><span>In the learning process<small>Interested and currently researching</small></span></label>
+                <label class="chip"><input type="radio" name="experience" value="Thoroughly researched and confident" /><span>Thoroughly researched and confident</span></label>
+                <label class="chip"><input type="radio" name="experience" value="Already operating the model" /><span>Already operating the model</span></label>
+              </div>
+            </fieldset>
+
+            <div class="q">
+              <label class="q__label" for="q-goal">What's your main goal with rental arbitrage?<span class="q__sub">e.g. passive side income, replace current income</span></label>
+              <textarea id="q-goal" name="goal" rows="2" required placeholder="Tell Jesse what you're aiming for"></textarea>
+            </div>
+
+            <fieldset class="q">
+              <legend class="q__label">What's your biggest blocker or concern right now?</legend>
+              <div class="chips chips--stack">
+                <label class="chip"><input type="radio" name="blocker" value="Getting landlord/agent approval" required /><span>Getting landlord / agent approval</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Finding the right property" /><span>Finding the right property</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Setting up systems and tools" /><span>Setting up systems and tools</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Not sure if I have enough capital" /><span>Not sure if I have enough capital</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Scaling beyond the first property" /><span>Scaling beyond the first property</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Don't know where to start" /><span>Don't know where to start</span></label>
+                <label class="chip"><input type="radio" name="blocker" value="Confidence/knowing if it's right for me" /><span>Confidence / knowing if it's right for me</span></label>
+              </div>
+            </fieldset>
+
             <button class="btn-primary" type="submit">
               Book my free call
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
             <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Free · no card needed · invite sent via Google Calendar</p>
           </form>
-          <button class="link-back" id="backToTimes" type="button">← Back to times</button>
+          <button class="link-back" id="backToDetails" type="button">← Back to your details</button>
         </div>
 
-        <!-- STEP 4 — Confirmation -->
-        <div class="step" id="step-4" role="group" aria-label="Confirmation">
+        <!-- STEP 5 — Confirmation -->
+        <div class="step" id="step-5" role="group" aria-label="Confirmation">
           <div class="confirm">
             <div class="confirm__circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
             <h3>You're on the calendar</h3>
@@ -584,6 +657,6 @@
 </div>
 
 <script src="js/main.js?v=6"></script>
-<script src="js/booking-widget.js?v=7"></script>
+<script src="js/booking-widget.js?v=8"></script>
 </body>
 </html>
