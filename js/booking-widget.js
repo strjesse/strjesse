@@ -27,9 +27,9 @@
   // No same-day bookings — earliest selectable day is tomorrow.
   var minDate = new Date(today);
   minDate.setDate(minDate.getDate() + 1);
-  // Bookings only open for the next 48 hours.
+  // Bookings only open for the next 3 days (not counting today).
   var maxDate = new Date(today);
-  maxDate.setDate(maxDate.getDate() + 2);
+  maxDate.setDate(maxDate.getDate() + 3);
 
   var state = {
     date: null,
@@ -123,7 +123,7 @@
       btn.setAttribute("role", "gridcell");
 
       var isPast = date < minDate; // today and earlier are not bookable
-      var isFuture = date > maxDate; // beyond the 48-hour window
+      var isFuture = date > maxDate; // beyond the 3-day window
       var isClosed = OPEN_DOW.indexOf(date.getDay()) === -1;
 
       if (isPast || isFuture || isClosed) {

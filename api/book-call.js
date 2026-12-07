@@ -75,7 +75,7 @@ module.exports = async function (req, res) {
       return res.status(400).json({ error: "That time has passed" });
     }
     if (!withinWindow(iv.startUTC)) {
-      return res.status(400).json({ error: "Calls can only be booked up to 48 hours ahead." });
+      return res.status(400).json({ error: "Calls can only be booked up to 3 days ahead." });
     }
 
     if (!calendarConfigured()) {

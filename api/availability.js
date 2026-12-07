@@ -41,7 +41,7 @@ module.exports = async function (req, res) {
       var s = new Date(iv.startUTC).getTime();
       var e = new Date(iv.endUTC).getTime();
       if (s < now) return false; // past
-      if (!withinWindow(iv.startUTC)) return false; // beyond 48 hours
+      if (!withinWindow(iv.startUTC)) return false; // beyond the 3-day window
       return !busy.some(function (b) {
         var bs = new Date(b.start).getTime();
         var be = new Date(b.end).getTime();
