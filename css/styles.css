@@ -1170,3 +1170,7 @@ body.legal .site-header .nav-cta:hover { background: var(--accent-deep); }
 /* Give the phrase stat the same height as the number stats, centred, so the
    three labels line up. 1.63 matches the numbers' rendered line height. */
 .stat--text .num { display: flex; align-items: center; justify-content: center; min-height: calc(clamp(1.6rem, 7vw, 2.3rem) * 1.63); }
+
+/* Left testimonial column: main quote with a second card beneath */
+.quotes-main { display: grid; gap: 16px; align-content: start; }
+@media (min-width: 900px) { .quotes-main { gap: 20px; } }
