@@ -1167,3 +1167,6 @@ body.legal .site-header .nav-cta:hover { background: var(--accent-deep); }
 /* Hero stat that's a phrase rather than a number */
 .stat--text .num { font-size: clamp(1.05rem, 3.6vw, 1.5rem); line-height: 1.15; }
 .stat--text .lbl { max-width: 24ch; margin-left: auto; margin-right: auto; }
+/* Give the phrase stat the same height as the number stats, centred, so the
+   three labels line up. 1.63 matches the numbers' rendered line height. */
+.stat--text .num { display: flex; align-items: center; justify-content: center; min-height: calc(clamp(1.6rem, 7vw, 2.3rem) * 1.63); }
